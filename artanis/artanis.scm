@@ -240,14 +240,14 @@
 
 ;; make sure to call init-server at the beginning
 (define* (init-server #:key (statics '(png jpg jpeg ico html js css))
-                      (cache-statics? #f) (exclude '()) (conf #f) (i18n #f))
+                      (cache-statics? #f) (exclude '()) (conf #f) (i18n #f) (enable-i18n? #t))
   (when conf (default-conf-file conf))
   (when i18n (default-i18n-path i18n))
   (default-route-init statics cache-statics? exclude)
   (init-hook)
   (init-config)
   (init-lpc)
-  (init-i18n)
+  (when (or i18n enable-i18n) (init-i18n))
   (init-tmp)
   (check-invalid-config)
   (sigaction SIGPIPE SIG_IGN) ; surpass SIGPIPE signal since we want to handle EPIPE by self

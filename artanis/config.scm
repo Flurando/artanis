@@ -730,9 +730,26 @@ session.i18n = json | sxml | locale | <third-party-engine>")
                ((file-exists? (default-conf-file))
                 (format (artanis-current-output) "Loading ~a..." (default-conf-file))
                 (default-conf-file))
+               ((getenv "ARTANIS_CONFIG_FILE")
+                (format (artanis-current-output) "Loading config file specified by ARTANIS_CONFIG_FILE...")
+                (getenv "ARTANIS_CONFIG_FILE"))
+               ((file-exists? (string-append (getenv "HOME")
+                                             "/.guix-profile/etc/artanis.conf"))
+                (format (artanis-current-output) "Loading ~a in your guix profile..." "etc/artanis.conf")
+                (string-append (getenv "HOME")
+                               "/.guix-profile/etc/artanis.conf"))
+               ((file-exists? (string-append (getenv "HOME")
+                                             "/.guix-home/profile/etc/artanis.conf"))
+                (format (artanis-current-output) "Loading ~a in your guix home profile..." "etc/artanis.conf")
+                (string-append (getenv "HOME")
+                               "/.guix-home/profile/etc/artanis.conf"))
                (else
                 (error init-config
-                       "Fatal error! Do you have /etc/artanis/artanis.conf?")))))
+                       (string-append "Fatal error! Do you have /etc/artanis/artanis.conf or "
+                                      (getenv "HOME")
+                                      "/.guix-profile/etc/artanis.conf or "
+                                      (getenv "HOME")
+                                      "/.guix-home/profile/etc/artanis.conf or specified with environment variable ARTANIS_CONFIG_FILE?"))))))
   (let lp((line (read-line fp)))
     (cond
      ((eof-object? line) #t)
